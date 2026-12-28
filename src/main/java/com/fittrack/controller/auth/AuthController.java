@@ -1,6 +1,9 @@
-package com.fittrack.auth;
+package com.fittrack.controller.auth;
 
-import java.security.Principal;
+import com.fittrack.dto.common.Alert;
+import com.fittrack.service.auth.AccountService;
+
+import org.springframework.security.core.Authentication;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.web.csrf.CsrfToken;
@@ -12,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/auth")
-final class AuthController {
+public final class AuthController {
 
     private final AccountService accounts;
 
@@ -34,12 +37,12 @@ final class AuthController {
     }
 
     @GetMapping("/session")
-    SessionResponse session(Principal principal) {
-        return new SessionResponse(principal.getName());
+    SessionResponse session(Authentication principal) {
+        return new SessionResponse(principal.getName(), principal.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN")) ? "ADMIN" : "USER");
     }
 
     record Registration(String email, String password, String passwordConfirmation) {}
     record CsrfResponse(String headerName, String token) {}
-    record SessionResponse(String email) {}
-    record Alert(String message) {}
+    record SessionResponse(String email, String role) {}
 }

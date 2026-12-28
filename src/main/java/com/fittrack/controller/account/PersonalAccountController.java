@@ -1,4 +1,9 @@
-package com.fittrack.auth;
+package com.fittrack.controller.account;
+
+import com.fittrack.dto.common.Alert;
+import com.fittrack.service.account.PersonalAccountService;
+import com.fittrack.dto.account.AccountDetails;
+import com.fittrack.security.auth.AccountPrincipal;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.ResponseEntity;
@@ -12,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/account")
-final class PersonalAccountController {
+public final class PersonalAccountController {
     private final PersonalAccountService accounts;
 
     PersonalAccountController(PersonalAccountService accounts) {
@@ -20,7 +25,7 @@ final class PersonalAccountController {
     }
 
     @GetMapping("/me")
-    ResponseEntity<PersonalAccountService.AccountDetails> details(@AuthenticationPrincipal AccountPrincipal principal) {
+    ResponseEntity<AccountDetails> details(@AuthenticationPrincipal AccountPrincipal principal) {
         return accounts.details(principal).map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.status(401).build());
     }
@@ -34,11 +39,11 @@ final class PersonalAccountController {
                 new SecurityContextLogoutHandler().logout(request, response, null);
                 yield ResponseEntity.noContent().build();
             }
-            case INVALID -> ResponseEntity.badRequest().body(new AuthController.Alert(
+            case INVALID -> ResponseEntity.badRequest().body(new Alert(
                     "Kiểm tra mật khẩu hiện tại, mật khẩu mới và phần xác nhận."));
-            case LIMITED -> ResponseEntity.status(429).body(new AuthController.Alert(
+            case LIMITED -> ResponseEntity.status(429).body(new Alert(
                     "Bạn đã thử quá nhiều lần. Vui lòng thử lại sau 15 phút."));
-            case STALE -> ResponseEntity.status(401).body(new AuthController.Alert("Vui lòng đăng nhập lại."));
+            case STALE -> ResponseEntity.status(401).body(new Alert("Vui lòng đăng nhập lại."));
         };
     }
 

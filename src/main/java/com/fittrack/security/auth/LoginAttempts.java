@@ -1,4 +1,4 @@
-package com.fittrack.auth;
+package com.fittrack.security.auth;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -6,7 +6,7 @@ import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 
-final class LoginAttempts {
+public final class LoginAttempts {
 
     private static final Duration WINDOW = Duration.ofMinutes(15);
     private static final int MAX_KEYS = 10_000;
@@ -15,11 +15,11 @@ final class LoginAttempts {
     private final Map<String, Bucket> addresses = new HashMap<>();
     private Instant nextCleanup = Instant.MIN;
 
-    LoginAttempts(Clock clock) {
+    public LoginAttempts(Clock clock) {
         this.clock = clock;
     }
 
-    synchronized boolean reserve(String email, String address) {
+    public synchronized boolean reserve(String email, String address) {
         Instant now = clock.instant();
         removeExpired(now);
         Bucket account = active(accounts, email, now);
@@ -34,7 +34,7 @@ final class LoginAttempts {
         return true;
     }
 
-    synchronized boolean reserveAccount(String email) {
+    public synchronized boolean reserveAccount(String email) {
         Instant now = clock.instant();
         removeExpired(now);
         Bucket account = active(accounts, email, now);
@@ -53,7 +53,7 @@ final class LoginAttempts {
         }
     }
 
-    synchronized void clearAccount(String email) {
+    public synchronized void clearAccount(String email) {
         accounts.remove(email);
     }
 

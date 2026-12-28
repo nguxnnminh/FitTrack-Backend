@@ -1,4 +1,9 @@
-package com.fittrack.auth;
+package com.fittrack.config.security;
+
+import com.fittrack.service.auth.AccountService;
+import com.fittrack.service.account.PersonalAccountService;
+import com.fittrack.security.auth.AccountPrincipal;
+import com.fittrack.security.auth.LoginAttempts;
 
 import java.io.IOException;
 import java.time.Clock;
@@ -23,7 +28,7 @@ import org.springframework.security.web.context.SecurityContextHolderFilter;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 @Configuration
-class SecurityConfiguration {
+public class SecurityConfiguration {
 
     private static final String AUTH = "/api/v1/auth";
     private static final String LOGIN = AUTH + "/login";

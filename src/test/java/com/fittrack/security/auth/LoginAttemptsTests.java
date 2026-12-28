@@ -1,4 +1,4 @@
-package com.fittrack.auth;
+package com.fittrack.security.auth;
 
 import java.time.Clock;
 import java.time.Instant;

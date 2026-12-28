@@ -1,4 +1,4 @@
-package com.fittrack.auth;
+package com.fittrack.controller.account;
 
 import java.net.CookieManager;
 import java.net.URI;

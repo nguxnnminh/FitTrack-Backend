@@ -1,4 +1,4 @@
-package com.fittrack.auth;
+package com.fittrack.config.security;
 
 import java.net.URI;
 import java.net.http.HttpClient;
