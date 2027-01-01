@@ -4,7 +4,11 @@ Khung Spring Boot 4.1.3 chạy trên Oracle JDK 25 và MySQL 8.4 LTS.
 
 ## Hai repo của dự án
 
-Repo này chứa backend. Mở [FitTrack Frontend](https://github.com/nguxnnminh/FitTrack-Frontend/tree/feature/ho-so-va-so-do#readme) để xem mã nguồn giao diện và hướng dẫn chạy frontend.
+Repo này chứa backend. Mở [FitTrack Frontend](https://github.com/nguxnnminh/FitTrack-Frontend/tree/feature/tra-cuu-bai-tap#readme) để xem mã nguồn giao diện và hướng dẫn chạy frontend.
+
+## Danh mục bài tập UC3
+
+Flyway V4–V7 tạo bảng và dữ liệu mẫu. Profile dev áp dụng thêm V13–V15 để nạp danh mục GymPlan và ẩn bài mẫu 0408. Schema mới có đúng 146 bài đang hiển thị. Xem [đặc tả UC3.1](docs/use-cases/UC3.1.md).
 
 ## Lệnh đã kiểm chứng trên Windows
 
@@ -37,6 +41,24 @@ try {
 
 Test tự kích hoạt profile `test`, kết nối MySQL thật và kiểm tra migration Flyway trên `fittrack_test`. Dùng dữ liệu tổng hợp. Để chạy dev, nạp mật khẩu `fittrack_dev` vào `FITTRACK_DEV_DB_PASSWORD` trong cửa sổ chạy ứng dụng, rồi dùng lệnh chạy dev ở trên. Kiểm tra trạng thái tại `http://127.0.0.1:8080/actuator/health`.
 
-## UC2
+## Demo 146 bài tập
 
-Dùng nhánh `feature/ho-so-va-so-do` ở cả hai repo. Khởi động MySQL với schema mới, chạy backend profile dev và mở frontend trên cổng 5175. Flyway áp dụng V1–V3 và V11–V12.
+Dùng nhánh `feature/tra-cuu-bai-tap` ở cả hai repo. Chuẩn bị schema MySQL `fittrack_dev` và tài khoản dev như trên. Sau khi build, chạy từ thư mục backend trong PowerShell.
+
+```powershell
+$secret = Read-Host 'MySQL fittrack_dev' -AsSecureString
+try {
+    $env:FITTRACK_DEV_DB_PASSWORD = [Net.NetworkCredential]::new('', $secret).Password
+    java -jar target/fittrack-backend-0.0.1-SNAPSHOT.jar --spring.profiles.active=dev --server.address=127.0.0.1
+} finally {
+    Remove-Item Env:FITTRACK_DEV_DB_PASSWORD
+    $secret.Dispose()
+}
+```
+
+Giữ cửa sổ mở. Chạy frontend, đăng nhập và mở /bai-tap. Schema dev mới có 146 bài. Với schema đã dùng, Flyway áp dụng mỗi phiên bản một lần. Chọn Phát minh họa để xem MP4 GymPlan. GIF Gym Visual và JPG đi kèm chỉ dùng local khi có quyền sử dụng. Khi có đủ tệp local, 28 bài có nút chuyển giữa GIF và MP4 trên danh sách và chi tiết. Khung minh họa giữ kích thước khi phát, dừng và đổi nguồn.
+
+
+## Danh mục thực phẩm V16
+
+Flyway tự nạp 100 nguyên liệu tươi USDA SR Legacy 04/2018 cùng 20 mục V9. Chạy profile dev, đăng nhập USER và mở /mon-an. Danh mục chuẩn có 120 thực phẩm. Tìm dau phu để kiểm tra Đậu phụ. ADMIN quản lý tại /quan-tri/thuc-pham.

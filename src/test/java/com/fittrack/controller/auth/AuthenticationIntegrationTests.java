@@ -7,7 +7,6 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -141,6 +140,59 @@ class AuthenticationIntegrationTests {
         var failure = login(disabled, PASSWORD, token);
         assertThat(failure.statusCode()).isEqualTo(401);
         assertThat(failure.body()).isEqualTo(generic);
+    }
+
+    @Test
+    void exerciseCatalogFiltersAndProtectsLookup() throws Exception {
+        String exercises = "/api/v1/exercises";
+        String admin = "/api/v1/admin/exercises";
+        assertThat(get(exercises).statusCode()).isEqualTo(401);
+        String email = newEmail();
+        String token = csrf();
+        assertThat(client.send(registration(email, PASSWORD, token), HttpResponse.BodyHandlers.ofString())
+                .statusCode()).isEqualTo(202);
+        assertThat(login(email, PASSWORD, token).statusCode()).isEqualTo(204);
+        assertThat(get(admin).statusCode()).isEqualTo(403);
+        assertThat(exerciseWrite(admin, "POST", csrf(), "{}").statusCode()).isEqualTo(403);
+
+        var first = json.readTree(get(exercises).body());
+        var second = json.readTree(get(exercises + "?page=1").body());
+        assertThat(first.get("items").size()).isEqualTo(12);
+        assertThat(second.get("items").size()).isGreaterThanOrEqualTo(4);
+        for (var item : first.get("items")) {
+            for (var later : second.get("items")) {
+                assertThat(item.get("id")).isNotEqualTo(later.get("id"));
+            }
+        }
+        String fixture = "Kéo xà " + UUID.randomUUID();
+        jdbc.update("""
+                INSERT INTO exercises (name, alias, muscle, secondary_muscles, equipment, difficulty,
+                                       tracking, bodyweight, instructions, safety, animation_slug)
+                VALUES (?, ?, 'Lưng/xô', 'Tay trước', 'Pull-up bar', '3',
+                        'REPS', TRUE, 'Hướng dẫn tổng hợp', 'Lưu ý tổng hợp', 'pull-up')
+                """, fixture, fixture);
+        try {
+            String search = "?query=" + URLEncoder.encode(fixture, StandardCharsets.UTF_8)
+                    + "&muscle=" + URLEncoder.encode("Lưng/xô", StandardCharsets.UTF_8)
+                    + "&equipment=" + URLEncoder.encode("Pull-up bar", StandardCharsets.UTF_8) + "&difficulty=3";
+            var filtered = json.readTree(get(exercises + search).body());
+            assertThat(filtered.get("total").asLong()).isEqualTo(1);
+            assertThat(filtered.get("items").get(0).get("animationSlug").asText()).isEqualTo("pull-up");
+            var mismatch = json.readTree(get(exercises + search.replace("difficulty=3", "difficulty=1")).body());
+            assertThat(mismatch.get("total").asLong()).isZero();
+        } finally {
+            jdbc.update("DELETE FROM exercises WHERE name = ?", fixture);
+        }
+
+        assertThat(post("/logout", "", csrf(), "text/plain").statusCode()).isEqualTo(204);
+        jdbc.update("DELETE FROM accounts WHERE email = ?", email);
+    }
+
+    private HttpResponse<String> exerciseWrite(String path, String method, String token, String body) throws Exception {
+        var builder = request(path).header("Content-Type", "application/json");
+        if (token != null) builder.header("X-CSRF-TOKEN", token);
+        return client.send(builder.method(method, HttpRequest.BodyPublishers.ofString(body)).build(),
+                HttpResponse.BodyHandlers.ofString());
     }
 
     private String newEmail() {
