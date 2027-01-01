@@ -18,6 +18,16 @@ Chrome 1440 và 390 px, Vite 5175, Spring Boot và MySQL dev riêng. Frontend ki
 
 Đợt này kiểm tra các ca trên. Kết quả không bao gồm lượt phát lại toàn bộ 131 video hoặc GIF local.
 
-## Kiểm thử UC3.2
+## Kiểm thử UC3.2 trên cổng 5175
 
-Kiểm tra ADMIN thêm, sửa, ẩn và USER bị từ chối truy cập API quản trị. Chạy lại trên nhánh UC3.2.
+Chrome 1440 và 390 px, backend UC3.2 và MySQL dev riêng.
+
+| Ca | Kết quả ở cả hai kích thước |
+| --- | --- |
+| ADMIN thêm bài Cardio từ giao diện | Đạt, USER xem được bài |
+| ADMIN sửa kỹ thuật | Đạt, USER thấy nội dung mới ở chi tiết |
+| ADMIN xác nhận ẩn bài | Đạt, ADMIN vẫn thấy cùng ID với trạng thái Đang ẩn, USER nhận 404 |
+| USER truy cập quản trị, thêm, sửa hoặc ẩn qua API | API trả 403, giao diện không cung cấp nút thêm |
+| Ẩn bài đã dùng trong kế hoạch thật | Chờ tích hợp UC4.1 |
+
+GIF Gym Visual và ảnh JPG đi kèm chỉ dùng local. Lịch sử hai nhánh UC3.2 đã được kiểm tra.
