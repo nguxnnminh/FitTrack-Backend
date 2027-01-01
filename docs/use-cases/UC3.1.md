@@ -64,3 +64,7 @@ TC-UC3.1-01 đến TC-UC3.1-03 và TC-CATALOG-01 đến TC-CATALOG-03. Bản 146
 Xem bước chạy và kết quả theo mã trong [TEST-CASES-DANH-MUC.md](../test-cases/TEST-CASES-DANH-MUC.md).
 
 Độ khó hiển thị bằng năm sao, số sao tô đầy tương ứng mức 1–5. Bộ lọc chọn đúng một mức và kết hợp với các điều kiện khác. Xóa bộ lọc trả lại toàn bộ danh mục đang hiển thị.
+
+## Bản dựng UC3.1 đã duyệt
+
+Bản công khai dùng video và ảnh tĩnh GymPlan. GIF Gym Visual và JPG đi kèm chỉ dùng local khi có quyền sử dụng. Khi thiếu minh họa, thẻ hiển thị một thông báo trong khung ảnh phía trên tên, thiết bị và hàng sao.

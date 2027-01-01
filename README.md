@@ -56,7 +56,7 @@ try {
 }
 ```
 
-Giữ cửa sổ mở. Chạy frontend, đăng nhập và mở /bai-tap. Schema dev mới có 146 bài. Với schema đã dùng, Flyway áp dụng mỗi phiên bản một lần. Bài do ADMIN tạo có thể làm tổng số khác 146. Chọn Phát minh họa để xem GIF hoặc MP4. Cả thẻ danh sách và trang chi tiết của 28 bài có nút chuyển giữa GIF và MP4. Khung minh họa giữ kích thước khi phát, dừng và đổi nguồn.
+Giữ cửa sổ mở. Chạy frontend, đăng nhập và mở /bai-tap. Schema dev mới có 146 bài. Với schema đã dùng, Flyway áp dụng mỗi phiên bản một lần. Chọn Phát minh họa để xem MP4 GymPlan. GIF Gym Visual và JPG đi kèm chỉ dùng local khi có quyền sử dụng. Khi có đủ tệp local, 28 bài có nút chuyển giữa GIF và MP4 trên danh sách và chi tiết. Khung minh họa giữ kích thước khi phát, dừng và đổi nguồn.
 
 
 ## Danh mục thực phẩm V16
