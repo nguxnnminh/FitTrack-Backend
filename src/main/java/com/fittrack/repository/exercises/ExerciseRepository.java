@@ -53,16 +53,24 @@ public class ExerciseRepository {
     public void create(ExerciseInput input) {
         fields(jdbc.sql("""
                 INSERT INTO exercises (name, alias, muscle, secondary_muscles, equipment, difficulty,
-                                       tracking, bodyweight, instructions, safety)
+                                       tracking, bodyweight, instructions, safety, animation_slug, media_source,
+                                       guide_custom, preparation, tips, description)
                 VALUES (:name, :alias, :muscle, :secondaryMuscles, :equipment, :difficulty,
-                        :tracking, :bodyweight, :instructions, :safety)
+                        :tracking, :bodyweight, :instructions, :safety, IF(:mediaSet, :slug, NULL), :source,
+                        :custom, :preparation, :tips, :description)
                 """), input).update();
     }
 
     public void update(long id, ExerciseInput input) {
         fields(jdbc.sql("""
-                UPDATE exercises SET animation_slug = CASE WHEN BINARY name = BINARY :name
-                    AND BINARY equipment = BINARY :equipment THEN animation_slug ELSE NULL END,
+                UPDATE exercises SET animation_slug = CASE WHEN :mediaSet THEN :slug
+                    WHEN BINARY name = BINARY :name AND BINARY equipment = BINARY :equipment THEN animation_slug END,
+                    media_source = CASE WHEN :mediaSet THEN :source
+                    WHEN BINARY name = BINARY :name AND BINARY equipment = BINARY :equipment THEN media_source END,
+                    guide_custom = guide_custom OR :custom,
+                    preparation = CASE WHEN :custom THEN :preparation ELSE preparation END,
+                    tips = CASE WHEN :custom THEN :tips ELSE tips END,
+                    description = CASE WHEN :custom THEN :description ELSE description END,
                     name = :name, alias = :alias, muscle = :muscle,
                     secondary_muscles = :secondaryMuscles, equipment = :equipment, difficulty = :difficulty,
                     tracking = :tracking, bodyweight = :bodyweight, instructions = :instructions, safety = :safety WHERE id = :id
@@ -73,8 +81,21 @@ public class ExerciseRepository {
         jdbc.sql("UPDATE exercises SET active = FALSE WHERE id = :id").param("id", id).update();
     }
 
+    public void reactivate(long id) {
+        jdbc.sql("UPDATE exercises SET active = TRUE WHERE id = :id").param("id", id).update();
+    }
+
     private JdbcClient.StatementSpec fields(JdbcClient.StatementSpec statement, ExerciseInput input) {
-        return statement.param("name", input.name().strip().replaceAll("(?U)\\s+", " ").strip()).param("alias", input.alias().strip())
+        String media = input.media();
+        String[] selection = media == null || media.isEmpty() ? null : media.split(":", 2);
+        return statement.param("mediaSet", media != null)
+                .param("slug", selection == null ? null : selection[1], java.sql.Types.VARCHAR)
+                .param("source", selection == null ? null : selection[0], java.sql.Types.VARCHAR)
+                .param("custom", input.preparation() != null || input.tips() != null || input.description() != null)
+                .param("preparation", input.preparation(), java.sql.Types.VARCHAR)
+                .param("tips", input.tips(), java.sql.Types.VARCHAR)
+                .param("description", input.description(), java.sql.Types.VARCHAR)
+                .param("name", input.name().strip().replaceAll("(?U)\\s+", " ").strip()).param("alias", input.alias().strip())
                 .param("muscle", input.muscle()).param("secondaryMuscles", input.secondaryMuscles())
                 .param("equipment", input.equipment()).param("difficulty", input.difficulty())
                 .param("tracking", input.tracking()).param("bodyweight", input.bodyweight())

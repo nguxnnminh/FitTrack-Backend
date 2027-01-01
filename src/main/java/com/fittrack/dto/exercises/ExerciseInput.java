@@ -15,4 +15,8 @@ public record ExerciseInput(
         @NotNull @Pattern(regexp = "REPS|TIME") String tracking,
         @NotNull Boolean bodyweight,
         @NotBlank @Size(max = 2000) String instructions,
-        @NotBlank @Size(max = 500) String safety) {}
+        @NotBlank @Size(max = 500) String safety,
+        @Size(max = 110) String media,
+        @Size(max = 1000) String preparation,
+        @Size(max = 2000) String tips,
+        @Size(max = 2000) String description) {}

@@ -34,6 +34,11 @@ erDiagram
         decimal body_fat_pct "tùy chọn"
     }
     exercises {
+        varchar media_source "varchar(8) NULL"
+        boolean guide_custom
+        varchar preparation "varchar(1000) NULL"
+        varchar tips "varchar(2000) NULL"
+        varchar description "varchar(2000) NULL"
         bigint id PK
         varchar name "varchar(150)"
         varchar alias "varchar(150)"

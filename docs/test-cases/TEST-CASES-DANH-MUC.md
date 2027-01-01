@@ -31,3 +31,14 @@ Chrome 1440 và 390 px, backend UC3.2 và MySQL dev riêng.
 | Ẩn bài đã dùng trong kế hoạch thật | Chờ tích hợp UC4.1 |
 
 GIF Gym Visual và ảnh JPG đi kèm chỉ dùng local. Lịch sử hai nhánh UC3.2 đã được kiểm tra.
+
+## Hồi quy UC3.2 mở rộng
+Chrome 1440 và 390 px trên 5175, MySQL dev riêng.
+
+| Ca | Kết quả ở cả hai kích thước |
+| --- | --- |
+| ADMIN đăng nhập, vào dashboard, mở Quản lý bài tập và chuyển sang giao diện USER | Đạt, thanh quản trị thống nhất |
+| Thêm, sửa, ẩn và hiện lại bài; USER xem đúng trạng thái và nội dung | Đạt, giữ cùng ID |
+| Chọn và phát GymPlan; chọn và xem trước GIF với cặp tệp local | Đạt |
+| Khóa minh họa không hợp lệ, hiện lại bài trùng, USER gọi API hiện lại | Đạt, lần lượt 400, 409 và 403 |
+| Ẩn bài đã dùng trong kế hoạch thật | Chờ UC4.1 |

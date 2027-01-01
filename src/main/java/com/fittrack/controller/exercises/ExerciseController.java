@@ -48,6 +48,18 @@ public class ExerciseController {
         catalog.update(id, input);
     }
 
+    @PostMapping(ADMIN + "/{id}/reactivate")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void reactivate(@PathVariable long id) {
+        catalog.reactivate(id);
+    }
+
+    @ExceptionHandler(org.springframework.dao.DuplicateKeyException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    java.util.Map<String, String> duplicate() {
+        return java.util.Map.of("message", "Bài tập đã có cùng tên và thiết bị.");
+    }
+
     @DeleteMapping(ADMIN + "/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void deactivate(@PathVariable long id) {
