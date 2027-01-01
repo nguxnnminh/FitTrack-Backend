@@ -1,10 +1,12 @@
 # FitTrack - Phạm vi, quy tắc nghiệp vụ và lộ trình
 
-**Phạm vi bản dựng local** · UC1–UC2.2 và UC3.1. Quy tắc mật khẩu mới 8–128 điểm mã Unicode, có ít nhất một chữ số và một ký tự đặc biệt.
+**Phạm vi bản dựng local** · UC1–UC3.2. Quy tắc mật khẩu mới 8–128 điểm mã Unicode, có ít nhất một chữ số và một ký tự đặc biệt.
 
 UC2 có tám mục tiêu, gồm Tăng cơ giảm mỡ. Hồ sơ và số đo theo ngày dùng V11–V12. [Đặc tả](use-cases/UC2.1.md) · [Kiểm thử](test-cases/TEST-CASES-HO-SO.md).
 
 UC3.1 dùng danh mục GymPlan, năm mức độ khó, thiết bị tiếng Anh. GIF Gym Visual và JPG đi kèm chỉ dùng local khi có quyền sử dụng. [Tra cứu](use-cases/UC3.1.md).
+
+[UC3.2](use-cases/UC3.2.md) dành cho ADMIN.
 
 **Tên dùng trong hồ sơ thực tập:** FitTrack – Hệ thống quản lý tập luyện và dinh dưỡng cá nhân. AI được xem xét sau khi các chức năng chính đã được kiểm thử và nghiệm thu.
 

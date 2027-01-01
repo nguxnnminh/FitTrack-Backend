@@ -1,6 +1,6 @@
 # FitTrack — Các bảng đã triển khai
 
-Mốc UC1–UC2.2 và UC3.1. Khóa và kiểu dữ liệu theo Flyway trong `src/main/resources/db/migration`.
+Mốc UC1–UC3.2. Khóa và kiểu dữ liệu theo Flyway trong `src/main/resources/db/migration`.
 
 ```mermaid
 erDiagram

@@ -1,10 +1,12 @@
 package com.fittrack.service.exercises;
 
 import com.fittrack.dto.exercises.Exercise;
+import com.fittrack.dto.exercises.ExerciseInput;
 import com.fittrack.repository.exercises.ExerciseRepository;
 
 import java.util.List;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ExerciseCatalog {
@@ -24,5 +26,22 @@ public class ExerciseCatalog {
 
     public Exercise get(long id, boolean admin) {
         return repository.get(id, admin);
+    }
+
+    @Transactional
+    public void create(ExerciseInput input) {
+        repository.create(input);
+    }
+
+    @Transactional
+    public void update(long id, ExerciseInput input) {
+        get(id, true);
+        repository.update(id, input);
+    }
+
+    @Transactional
+    public void deactivate(long id) {
+        get(id, true);
+        repository.deactivate(id);
     }
 }

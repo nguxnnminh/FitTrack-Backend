@@ -1,6 +1,7 @@
 package com.fittrack.repository.exercises;
 
 import com.fittrack.dto.exercises.Exercise;
+import com.fittrack.dto.exercises.ExerciseInput;
 
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -49,4 +50,34 @@ public class ExerciseRepository {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
+    public void create(ExerciseInput input) {
+        fields(jdbc.sql("""
+                INSERT INTO exercises (name, alias, muscle, secondary_muscles, equipment, difficulty,
+                                       tracking, bodyweight, instructions, safety)
+                VALUES (:name, :alias, :muscle, :secondaryMuscles, :equipment, :difficulty,
+                        :tracking, :bodyweight, :instructions, :safety)
+                """), input).update();
+    }
+
+    public void update(long id, ExerciseInput input) {
+        fields(jdbc.sql("""
+                UPDATE exercises SET animation_slug = CASE WHEN BINARY name = BINARY :name
+                    AND BINARY equipment = BINARY :equipment THEN animation_slug ELSE NULL END,
+                    name = :name, alias = :alias, muscle = :muscle,
+                    secondary_muscles = :secondaryMuscles, equipment = :equipment, difficulty = :difficulty,
+                    tracking = :tracking, bodyweight = :bodyweight, instructions = :instructions, safety = :safety WHERE id = :id
+                """), input).param("id", id).update();
+    }
+
+    public void deactivate(long id) {
+        jdbc.sql("UPDATE exercises SET active = FALSE WHERE id = :id").param("id", id).update();
+    }
+
+    private JdbcClient.StatementSpec fields(JdbcClient.StatementSpec statement, ExerciseInput input) {
+        return statement.param("name", input.name().strip().replaceAll("(?U)\\s+", " ").strip()).param("alias", input.alias().strip())
+                .param("muscle", input.muscle()).param("secondaryMuscles", input.secondaryMuscles())
+                .param("equipment", input.equipment()).param("difficulty", input.difficulty())
+                .param("tracking", input.tracking()).param("bodyweight", input.bodyweight())
+                .param("instructions", input.instructions()).param("safety", input.safety());
+    }
 }

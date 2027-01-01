@@ -17,3 +17,7 @@ Chrome 1440 và 390 px, Vite 5175, Spring Boot và MySQL dev riêng. Frontend ki
 | Lịch sử Git UC3.1 | Không có GIF hoặc JPG đi kèm trong public/gymvisual |
 
 Đợt này kiểm tra các ca trên. Kết quả không bao gồm lượt phát lại toàn bộ 131 video hoặc GIF local.
+
+## Kiểm thử UC3.2
+
+Kiểm tra ADMIN thêm, sửa, ẩn và USER bị từ chối truy cập API quản trị. Chạy lại trên nhánh UC3.2.

@@ -7,6 +7,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -143,7 +144,7 @@ class AuthenticationIntegrationTests {
     }
 
     @Test
-    void exerciseCatalogFiltersAndProtectsLookup() throws Exception {
+    void exerciseCatalogFiltersAndProtectsManagement() throws Exception {
         String exercises = "/api/v1/exercises";
         String admin = "/api/v1/admin/exercises";
         assertThat(get(exercises).statusCode()).isEqualTo(401);
@@ -185,7 +186,45 @@ class AuthenticationIntegrationTests {
         }
 
         assertThat(post("/logout", "", csrf(), "text/plain").statusCode()).isEqualTo(204);
-        jdbc.update("DELETE FROM accounts WHERE email = ?", email);
+        jdbc.update("UPDATE accounts SET role = 'ADMIN' WHERE email = ?", email);
+        assertThat(login(email, PASSWORD, csrf()).statusCode()).isEqualTo(204);
+        assertThat(exerciseWrite(admin, "POST", null, "{}").statusCode()).isEqualTo(403);
+        assertThat(exerciseWrite(admin, "POST", csrf(), "{}").statusCode()).isEqualTo(400);
+
+        String name = "integration-" + UUID.randomUUID();
+        Map<String, Object> input = new java.util.HashMap<>(Map.of("name", name, "alias", name,
+                "muscle", "Tim mạch", "secondaryMuscles", "", "equipment", "Bodyweight",
+                "difficulty", "1", "tracking", "TIME", "bodyweight", true,
+                "instructions", "Hướng dẫn tổng hợp", "safety", "Lưu ý tổng hợp"));
+        for (String invalid : List.of("0", "6")) {
+            input.put("difficulty", invalid);
+            assertThat(exerciseWrite(admin, "POST", csrf(), json.writeValueAsString(input)).statusCode()).isEqualTo(400);
+        }
+        input.put("difficulty", "1");
+        assertThat(exerciseWrite(admin, "POST", csrf(), json.writeValueAsString(input)).statusCode()).isEqualTo(201);
+        long id = jdbc.queryForObject("SELECT id FROM exercises WHERE name = ?", Long.class, name);
+        // Model a historical reference without creating a table for the future workout module.
+        String historyLookup = """
+                WITH history AS (SELECT ? AS exercise_id, ? AS recorded_reps)
+                SELECT h.recorded_reps FROM history h JOIN exercises e ON e.id = h.exercise_id
+                """;
+        try {
+            assertThat(jdbc.queryForObject(historyLookup, Integer.class, id, 12)).isEqualTo(12);
+            input.put("instructions", "Hướng dẫn đã sửa");
+            assertThat(exerciseWrite(admin + "/" + id, "PUT", csrf(), json.writeValueAsString(input))
+                    .statusCode()).isEqualTo(204);
+            assertThat(get(exercises + "/" + id).body()).contains("Hướng dẫn đã sửa");
+            var cardio = json.readTree(get(exercises + "?query=" + name + "&muscle="
+                    + URLEncoder.encode("Tim mạch", StandardCharsets.UTF_8)).body());
+            assertThat(cardio.get("items").get(0).get("id").asLong()).isEqualTo(id);
+            assertThat(exerciseWrite(admin + "/" + id, "DELETE", csrf(), "").statusCode()).isEqualTo(204);
+            assertThat(get(exercises + "/" + id).statusCode()).isEqualTo(404);
+            assertThat(jdbc.queryForObject("SELECT active FROM exercises WHERE id = ?", Boolean.class, id)).isFalse();
+            assertThat(jdbc.queryForObject(historyLookup, Integer.class, id, 12)).isEqualTo(12);
+        } finally {
+            jdbc.update("DELETE FROM exercises WHERE id = ?", id);
+            jdbc.update("DELETE FROM accounts WHERE email = ?", email);
+        }
     }
 
     private HttpResponse<String> exerciseWrite(String path, String method, String token, String body) throws Exception {
