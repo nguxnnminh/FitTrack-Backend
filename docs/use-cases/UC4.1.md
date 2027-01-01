@@ -1,6 +1,6 @@
 # UC4.1 — Lập và sửa kế hoạch tập theo tuần
 
-**IN PROGRESS** · [SPEC](../SPEC.md) · [ERD](../ERD-FITTRACK.md)
+**ACCEPTED** · [SPEC](../SPEC.md) · [ERD](../ERD-FITTRACK.md)
 
 ## Mô tả và tác nhân
 USER tự lập lịch tập lặp theo tuần, chọn bài từ thư viện UC3.1, đặt mục tiêu từng hiệp và xem trước lịch. USER có thể sửa kế hoạch sau khi đã ghi buổi tập.
@@ -65,7 +65,7 @@ Chọn thứ để xem buổi, đặt tên tối đa 100 ký tự hoặc dùng t
 ## Xóa khỏi danh sách
 
 1. USER mở một kế hoạch đã lưu và chọn **Xóa khỏi danh sách**. Hộp xác nhận hiển thị tên kế hoạch. **Hủy** giữ nguyên kế hoạch và nội dung chưa lưu.
-2. Khi xác nhận thành công, trang về kế hoạch mới và bỏ mục vừa ẩn khỏi danh sách. Phiên bản cũ của cùng kế hoạch không xuất hiện thay thế. Nếu có chỉnh sửa chưa lưu, hộp xác nhận báo rằng nội dung đó sẽ bị bỏ.
+2. Khi xác nhận thành công, trang bỏ mục vừa ẩn khỏi danh sách và mở kế hoạch còn lại mới nhất, hoặc mở kế hoạch mới nếu danh sách trống. Phiên bản cũ của cùng kế hoạch không xuất hiện thay thế. Nếu có chỉnh sửa chưa lưu, hộp xác nhận báo rằng nội dung đó sẽ bị bỏ.
 3. API `POST /api/v1/workout-plans/{id}/archive` yêu cầu đăng nhập, hồ sơ USER, CSRF và quyền sở hữu. Trả 204 khi ẩn hoặc lặp lại yêu cầu đã thành công, 404 cho ID ngoài quyền sở hữu, 409 nếu phiên bản đã có bản kế tiếp. Sửa phiên bản đã ẩn trả 409.
 4. V18 cập nhật `archived_at`. API đọc chi tiết cho chủ kế hoạch giữ nguyên dữ liệu của mọi phiên bản. Kiểm thử buổi tập thực tế qua giao diện thuộc UC5.
 
