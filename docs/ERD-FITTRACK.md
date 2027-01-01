@@ -1,6 +1,6 @@
 # FitTrack — Các bảng đã triển khai
 
-Mốc UC1–UC2.2 và UC3.1. Khóa và kiểu dữ liệu theo Flyway trong `src/main/resources/db/migration`.
+Mốc UC1–UC3.2. Khóa và kiểu dữ liệu theo Flyway trong `src/main/resources/db/migration`.
 
 ```mermaid
 erDiagram
@@ -34,6 +34,11 @@ erDiagram
         decimal body_fat_pct "tùy chọn"
     }
     exercises {
+        varchar media_source "varchar(8) NULL"
+        boolean guide_custom
+        varchar preparation "varchar(1000) NULL"
+        varchar tips "varchar(2000) NULL"
+        varchar description "varchar(2000) NULL"
         bigint id PK
         varchar name "varchar(150)"
         varchar alias "varchar(150)"
