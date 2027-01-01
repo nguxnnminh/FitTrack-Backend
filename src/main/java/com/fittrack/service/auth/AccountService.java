@@ -35,7 +35,7 @@ public final class AccountService implements UserDetailsService {
                 || password == null || !password.equals(confirmation)) {
             return false;
         }
-        if (!validPassword(password)) {
+        if (!validNewPassword(password)) {
             return false;
         }
 
@@ -48,12 +48,13 @@ public final class AccountService implements UserDetailsService {
         return true;
     }
 
-    public static boolean validPassword(String password) {
-        if (password == null || password.length() > 256) {
-            return false;
-        }
+    private static final Pattern REGISTRATION_SYMBOL = Pattern.compile("[\\p{P}\\p{S}]");
+
+    public static boolean validNewPassword(String password) {
+        if (password == null || password.length() > 256) return false;
         int length = password.codePointCount(0, password.length());
-        return length >= 15 && length <= 128;
+        return length >= 8 && length <= 128 && password.codePoints().anyMatch(Character::isDigit)
+                && REGISTRATION_SYMBOL.matcher(password).find();
     }
 
     @Override

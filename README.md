@@ -4,7 +4,7 @@ Khung Spring Boot 4.1.3 chạy trên Oracle JDK 25 và MySQL 8.4 LTS.
 
 ## Hai repo của dự án
 
-Repo này chứa backend. Mở [FitTrack Frontend](https://github.com/nguxnnminh/FitTrack-Frontend/tree/feature/uc1.2-personal-account#readme) để xem mã nguồn giao diện và hướng dẫn chạy frontend.
+Repo này chứa backend. Mở [FitTrack Frontend](https://github.com/nguxnnminh/FitTrack-Frontend/tree/chore/nen-tai-khoan#readme) để xem mã nguồn giao diện và hướng dẫn chạy frontend.
 
 ## Lệnh đã kiểm chứng trên Windows
 

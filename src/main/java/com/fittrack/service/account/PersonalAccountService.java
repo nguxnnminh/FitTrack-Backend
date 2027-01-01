@@ -33,7 +33,7 @@ public final class PersonalAccountService {
 
     public PasswordChange changePassword(AccountPrincipal principal, String current, String next, String confirmation) {
         if (current == null || current.isEmpty() || current.length() > 256
-                || !AccountService.validPassword(next) || !next.equals(confirmation) || next.equals(current)) {
+                || !AccountService.validNewPassword(next) || !next.equals(confirmation) || next.equals(current)) {
             return PasswordChange.INVALID;
         }
         String email = principal.getUsername();

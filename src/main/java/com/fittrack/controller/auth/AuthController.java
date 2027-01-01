@@ -31,7 +31,7 @@ public final class AuthController {
     @PostMapping("/register")
     ResponseEntity<?> register(@RequestBody Registration input) {
         if (!accounts.register(input.email(), input.password(), input.passwordConfirmation())) {
-            return ResponseEntity.badRequest().body(new Alert("Kiểm tra email và mật khẩu (15–128 ký tự)."));
+            return ResponseEntity.badRequest().body(new Alert("Kiểm tra email và mật khẩu (8–128 ký tự, có ít nhất một chữ số và một ký tự đặc biệt)."));
         }
         return ResponseEntity.accepted().body(new Alert("Bạn có thể đăng nhập bằng email và mật khẩu của mình."));
     }

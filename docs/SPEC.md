@@ -1,5 +1,7 @@
 # FitTrack - Phạm vi, quy tắc nghiệp vụ và lộ trình
 
+**Phạm vi bản dựng local** · UC1.1–UC1.2. Quy tắc mật khẩu mới 8–128 điểm mã Unicode, có ít nhất một chữ số và một ký tự đặc biệt.
+
 **Tên dùng trong hồ sơ thực tập:** FitTrack – Hệ thống quản lý tập luyện và dinh dưỡng cá nhân. AI được xem xét sau khi các chức năng chính đã được kiểm thử và nghiệm thu.
 
 **Trạng thái: ĐÃ PHÊ DUYỆT ngày 25/12/2026.** Bản này và AGENTS.md được chủ dự án duyệt đồng thời, thay thế quy tắc phát triển phiên bản trước. Các quyết định còn mở và quyền thực hiện từng hành động vẫn cần phê duyệt riêng.
@@ -13,7 +15,7 @@ USER có thể chỉ tập, chỉ theo dõi dinh dưỡng, hoặc cả hai; có 
 | UC | Nhóm | Phạm vi chính |
 | --- | --- | --- |
 | UC1 | Tài khoản | Đăng ký, đăng nhập/đăng xuất, quản lý tài khoản, quản lý tài khoản tối thiểu cho ADMIN. Khôi phục mật khẩu xếp sau chuỗi chức năng chính theo mục 8. |
-| UC2 | Hồ sơ và mục tiêu | Onboarding, số đo, kinh nghiệm, mục tiêu, chế độ sử dụng |
+| UC2 | Hồ sơ và mục tiêu | Onboarding, số đo, kinh nghiệm, mục tiêu, BMR và TDEE |
 | UC3 | Thư viện bài tập | Tìm/lọc, chi tiết, minh họa chuyển động, kỹ thuật; ADMIN thiết lập danh mục |
 | UC4 | Kế hoạch tập | Tạo thủ công (P0) hoặc theo luật (P1), lịch, chỉnh sửa, kích hoạt |
 | UC5 | Buổi tập | Set/rep/tạ/RPE/thời lượng, hoàn thành, lịch sử, ước tính năng lượng tiêu hao (P1) |
@@ -190,7 +192,7 @@ Tham khảo [đề xuất bố cục và tương tác UI/UX](architecture/UI-UX.
 | Nhóm | Mã UC con | Tiêu chí kiểm thử chính |
 | --- | --- | --- |
 | UC1 | UC1.1 đăng ký/đăng nhập/đăng xuất, UC1.2 tài khoản cá nhân, UC1.3 khôi phục mật khẩu, UC1.4 ADMIN duy trì tài khoản | Phiên, CSRF, giới hạn đăng nhập sai, thu hồi phiên, phân quyền và khôi phục theo OD05. |
-| UC2 | UC2.1 onboarding/hồ sơ/chế độ, UC2.2 số đo/lịch sử | Ba chế độ, đổi chế độ, BF% trống, giữ lịch sử số đo, ghi thủ công khi hồ sơ thiếu. |
+| UC2 | UC2.1 hồ sơ, mục tiêu và BMR/TDEE, UC2.2 số đo/lịch sử | Tám mục tiêu, BF% trống, giữ lịch sử số đo, ghi thủ công khi hồ sơ thiếu. |
 | UC3 | UC3.1 tra cứu bài tập, UC3.2 ADMIN quản lý bài tập | Lọc đúng, minh họa chuyển động đúng biến thể hoặc hướng dẫn thay thế, giữ tham chiếu lịch sử khi vô hiệu hóa. |
 | UC4 | UC4.1 tạo/sửa kế hoạch thủ công, UC4.2 lịch/kích hoạt, UC4.3 gợi ý theo luật (P1) | Tạo và kích hoạt riêng, lịch đúng, giữ dữ liệu thực tế khi đổi kế hoạch. |
 | UC5 | UC5.1 ghi/sửa/hoàn thành buổi tập, UC5.2 lịch sử, UC5.3 ước tính năng lượng (P1) | Rep, thời lượng, bodyweight, buổi độc lập hoặc theo kế hoạch, sửa/gửi lại không nhân đôi. |
@@ -205,4 +207,4 @@ Chậm nhất cuối tuần 2, ghi nguồn, phiên bản, giấy phép, yêu c�
 
 **Nguồn thực phẩm đã chốt.** Dùng [USDA FoodData Central](https://fdc.nal.usda.gov/) (CC0) làm nguồn dữ liệu chính. Giữ Bảng thành phần thực phẩm Việt Nam 2007, bản 2017 và SMILING Việt Nam 2013 để đối chiếu. Mỗi mục trong danh mục thực phẩm mẫu phải đủ năm chỉ số trên 100 g phần ăn được: **đạm (g), carb (g), năng lượng (kcal), chất béo tổng (g) và chất xơ (g)**. Ghi mã thực phẩm USDA, phiên bản nguồn, trạng thái sống/chín và khẩu phần tham chiếu theo gram. Công thức món ăn tiếp tục xếp sau chuỗi chức năng chính theo mục 8.
 
-Đợt danh mục UC3.1, UC3.2, UC6.1 (thực phẩm) và UC6.2 đang **AWAITING APPROVAL**. Xem [thiết kế và đánh giá nguồn](use-cases/UC3-UC6-DANH-MUC.md) và [test case danh mục](test-cases/TEST-CASES-DANH-MUC.md).
+Phạm vi nghiệm thu của từng nhánh được ghi ở đầu tài liệu.

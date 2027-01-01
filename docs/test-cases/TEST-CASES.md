@@ -6,19 +6,19 @@ Căn cứ [SPEC mục 7](../SPEC.md#7-ca-kiểm-thử-bắt-buộc) và đặc t
 
 ## UC1.1 — Đăng ký, đăng nhập, đăng xuất
 
-Truy vết [đặc tả UC1.1](../use-cases/UC1.1.md).
+Truy vết [đặc tả UC1.1](../use-cases/UC1.1.md). Các kết quả PASSED khác trong bảng là bằng chứng từ bản đã nghiệm thu trước thay đổi mật khẩu. Các ca sửa nội dung ghi trạng thái chạy của bản mới.
 
 | Mã | Mức | Chuẩn bị và bước thực hiện | Kết quả mong đợi | Đợt này |
 | --- | --- | --- | --- | --- |
 | TC-UC1.1-01 | Bắt buộc | Gửi đăng ký với email mới có chữ hoa và khoảng trắng hai đầu, mật khẩu hợp lệ và trường bổ sung `role=ADMIN`. Tra bản ghi thử trong MySQL. | HTTP 202. Email chuẩn hóa, đúng một USER, email chưa xác minh, mật khẩu lưu dạng băm. | PASSED |
 | TC-UC1.1-02 | Bắt buộc | Đăng ký lại cùng email với biến thể chữ hoa/thường. Dùng email mới khác để gửi hai yêu cầu đăng ký đồng thời với hai mật khẩu hợp lệ khác nhau. | Phản hồi công khai 202 giống nhau, tài khoản cũ giữ nguyên, mỗi email chuẩn hóa chỉ có một bản ghi. | PASSED |
-| TC-UC1.1-03 | Bắt buộc | Gửi độc lập email sai, email dài hơn 254 ký tự, mật khẩu 14 hoặc 129 điểm mã và xác nhận lệch. Dùng email mới cho các ca hợp lệ 15 và 128 điểm mã, có Unicode và khoảng trắng. | Dữ liệu sai trả 400 và không tạo tài khoản. Hai biên hợp lệ trả 202 và đăng nhập được bằng đúng mật khẩu đã nhập. | PASSED |
-| TC-UC1.1-04 | Bắt buộc | Tạo phiên khách bằng GET `/api/v1/auth/csrf`. Đăng nhập bằng tài khoản chưa xác minh; so sánh mã phiên và gọi `/api/v1/auth/session`. | HTTP 204, mã phiên đổi, API phiên trả 200 với email của người dùng. Cookie có HttpOnly và SameSite=Lax. | PASSED |
+| TC-UC1.1-03 | Bắt buộc | Gửi đăng ký với email sai, email quá 254 ký tự, mật khẩu 7 hoặc 129 điểm mã, thiếu số, thiếu ký tự đặc biệt, hoặc xác nhận sai. Dùng email riêng thử biên 8 và 128, gồm Unicode và khoảng trắng. | HTTP 400 cho đầu vào sai và không tạo tài khoản. Hai biên hợp lệ trả 202 và đăng nhập được bằng đúng mật khẩu đã nhập. | PASSED phần mật khẩu và email sai. NOT RUN biến thể email quá 254 ký tự. |
+| TC-UC1.1-04 | Bắt buộc | Tạo phiên khách, đăng nhập với tài khoản chưa xác minh, kiểm tra mã phiên và gọi API phiên. Lặp lại với tài khoản cũ có mật khẩu hợp lệ theo quy tắc cũ nhưng thiếu số hoặc ký tự đặc biệt. | HTTP 204 cho cả hai. Mã phiên đổi khi đăng nhập. API phiên trên nhánh UC1.1 trả email. Cookie có HttpOnly và SameSite=Lax. | PASSED |
 | TC-UC1.1-05 | Bắt buộc | Thử email không tồn tại, mật khẩu sai và tài khoản thử đã vô hiệu hóa. Với tài khoản mới khác, nhập sai 5 lần trong 15 phút rồi thử đúng ở lần thứ sáu, kể cả khi đổi hoa/thường trong email. Dùng đồng hồ kiểm thử để xác minh mốc hết 15 phút. | Lỗi công khai thống nhất, lần thứ sáu bị chặn. Sau hết cửa sổ, thông tin đúng đăng nhập được. | PASSED |
 | TC-UC1.1-06 | Bắt buộc | Xác minh giới hạn IP bằng nhiều email thử từ cùng IP theo ngưỡng ghi trong UC1.1. Gọi API phiên bằng khách và API yêu cầu ADMIN bằng USER. | Chặn yêu cầu đăng nhập vượt ngưỡng IP. API phiên trả 401 với khách, yêu cầu quyền ADMIN trả 403 với USER. | PASSED |
 | TC-UC1.1-07 | Bắt buộc | Gửi từng POST đăng ký, đăng nhập và đăng xuất với token thiếu hoặc sai. Sau đó đăng xuất bằng token đúng và thử lại API bảo vệ với mã phiên cũ. | POST không có token hợp lệ trả 403. Đăng xuất hợp lệ trả 204, xóa cookie phiên, mã cũ bị từ chối. | PASSED |
 | TC-UC1.1-08 | Bắt buộc | Đăng nhập rồi giữ phiên không hoạt động trong 30 phút, không gửi yêu cầu làm mới. Gọi API phiên sau ngưỡng. | Phiên hết hạn và API trả 401. Ghi cách thực sự quan sát hết hạn; kiểm tra giá trị cấu hình được ghi riêng. | PASSED |
-| TC-UC1.1-09 | Bắt buộc | Trên Chromium ở 1280, 768 và 375 px, đăng ký → thử đăng nhập sai → đăng nhập đúng → đăng xuất. Kiểm tra Tab, focus, thông báo, tràn ngang, tải lại và nút quay lại. | Luồng hoàn tất, giao diện tiếng Việt và dùng được bằng bàn phím. Sau đăng xuất, trang bảo vệ yêu cầu đăng nhập lại. | PASSED |
+| TC-UC1.1-09 | Bắt buộc | Trên Chromium ở 1280, 768 và 375 px, kiểm tra hướng dẫn 8–128 ký tự và thanh độ mạnh khi nhập mật khẩu Yếu, Trung bình, Mạnh. Đăng ký, đăng nhập sai rồi đúng, đăng xuất. Kiểm tra Tab, focus, tải lại, nút quay lại và tràn ngang. | Thanh có nhãn chữ và cập nhật khi nhập. Màn đăng nhập hướng dẫn dùng mật khẩu hiện tại. Luồng hoàn tất và trang bảo vệ yêu cầu đăng nhập lại sau khi thoát. | PASSED luồng Chrome bản mới. NOT RUN tải lại và nút quay lại ở lượt này. |
 | TC-UC1.1-10 | Bắt buộc trước phát hành | Qua HTTPS ở môi trường được phép, kiểm tra Set-Cookie khi cấp phiên và đăng nhập. | Cookie phiên có Secure, HttpOnly và SameSite=Lax. Không ghi giá trị cookie trong bằng chứng. | NOT RUN |
 
 ## UC1.2 — Quản lý tài khoản cá nhân
@@ -29,14 +29,22 @@ Truy vết [đặc tả UC1.2](../use-cases/UC1.2.md).
 | --- | --- | --- | --- | --- |
 | TC-UC1.2-01 | Bắt buộc | Gọi GET `/api/v1/account/me` và POST `/api/v1/account/password` từ phiên khách. Lấy token cho yêu cầu POST để kiểm tra xác thực riêng. | HTTP 401, không lộ dữ liệu và không đổi mật khẩu. | PASSED |
 | TC-UC1.2-02 | Bắt buộc | Tạo tài khoản A và B, dùng hai phiên độc lập. Mở trang Tài khoản ở mỗi phiên. Gửi thêm email hoặc ID của B trong yêu cầu đọc và đổi mật khẩu của A. | Mỗi phiên chỉ nhận email và trạng thái xác minh của chính mình. Email hiển thị chỉ đọc. Yêu cầu của A không sửa dữ liệu hay thu hồi phiên của B. | PASSED |
-| TC-UC1.2-03 | Bắt buộc | Dùng tài khoản thử mới cho từng trường hợp: mật khẩu hiện tại sai, xác nhận lệch, mật khẩu mới trùng mật khẩu hiện tại, mật khẩu mới 14 hoặc 129 điểm mã. | HTTP 400 và thông báo tiếng Việt. Mật khẩu cũ vẫn đăng nhập được, phiên hiện có vẫn hợp lệ. | PASSED |
-| TC-UC1.2-04 | Bắt buộc | Đổi mật khẩu với đúng 15 và 128 điểm mã bằng hai tài khoản thử, bao gồm Unicode và khoảng trắng. Đăng nhập lại với chuỗi mới giữ nguyên ký tự. | HTTP 204 cho cả hai biên. Mật khẩu mới dùng được và chỉ lưu bản băm. | PASSED |
+| TC-UC1.2-03 | Bắt buộc | Dùng tài khoản thử mới cho từng trường hợp: mật khẩu hiện tại sai, xác nhận lệch, mật khẩu mới trùng mật khẩu hiện tại, mật khẩu mới 7 hoặc 129 điểm mã, thiếu số hoặc thiếu ký tự đặc biệt. | HTTP 400 và thông báo tiếng Việt. Mật khẩu cũ vẫn đăng nhập được, phiên hiện có vẫn hợp lệ. | PASSED |
+| TC-UC1.2-04 | Bắt buộc | Đổi mật khẩu với đúng 8 và 128 điểm mã, có số và ký tự đặc biệt bằng hai tài khoản thử, bao gồm Unicode và khoảng trắng. Đăng nhập lại với chuỗi mới giữ nguyên ký tự. | HTTP 204 cho cả hai biên. Mật khẩu mới dùng được và chỉ lưu bản băm. | PASSED |
 | TC-UC1.2-05 | Bắt buộc | Từ phiên đã đăng nhập, gửi yêu cầu đổi hợp lệ về dữ liệu, lần lượt thiếu token và dùng token sai. | HTTP 403. Mật khẩu và phiên không thay đổi. | PASSED |
 | TC-UC1.2-06 | Bắt buộc | Dùng hai phiên của A. Nhập sai mật khẩu hiện tại tổng cộng 5 lần trong 15 phút. Thử đúng từ phiên còn lại ở lần thứ sáu. Dùng đồng hồ kiểm thử qua mốc 15 phút. | Năm lần sai trả 400. Lần thứ sáu trả 429. Sau hết thời hạn, A được thử lại. | PASSED |
 | TC-UC1.2-07 | Bắt buộc | Mở hai phiên của A rồi đổi mật khẩu ở phiên thứ nhất. Gọi API bảo vệ từ cả hai phiên cũ. Dùng hai phiên mới để thử đăng nhập bằng mật khẩu cũ và mới. | HTTP 204 khi đổi, cả hai phiên cũ trả 401. Mật khẩu cũ bị từ chối, mật khẩu mới đăng nhập được. | PASSED |
 | TC-UC1.2-08 | Bắt buộc | Gửi đồng thời từ hai phiên của A, cùng mật khẩu hiện tại nhưng hai mật khẩu mới hợp lệ khác nhau. Kiểm tra kết quả trên MySQL và thử đăng nhập. | Chỉ một yêu cầu trả 204. Yêu cầu còn lại không ghi đè. Chỉ mật khẩu của yêu cầu thành công dùng được và mọi phiên cũ mất hiệu lực. | PASSED |
 | TC-UC1.2-09 | Bắt buộc | Trên Chromium ở 1280, 768 và 375 px, mở Tài khoản, nhập xác nhận lệch, đổi hợp lệ, thử đăng nhập bằng mật khẩu cũ rồi dùng mật khẩu mới. Thử Tab, focus và kiểm tra tràn ngang. | Hiển thị email, trạng thái xác minh, lỗi và xác nhận bằng tiếng Việt. Đổi thành công đưa về đăng nhập. Mật khẩu mới truy cập được tài khoản. | PASSED |
 | TC-UC1.2-10 | Bắt buộc | Chạy lại các ca UC1.1 bắt buộc áp dụng cho môi trường nghiệm thu và ghi kết quả theo từng mã. | Luồng xác thực, phiên, CSRF và phân quyền UC1.1 vẫn đạt. | PASSED |
+
+## Bổ sung cho đợt thay đổi mật khẩu UC1.2
+
+Quy tắc hiện hành áp dụng cho đăng ký và đổi mật khẩu. Xem bằng chứng ở mục hồi quy UC1.2.
+
+| Mã liên quan | Bước thực hiện | Kết quả mong đợi | Đợt này |
+| --- | --- | --- | --- |
+| TC-UC1.2-03, TC-UC1.2-04, TC-UC1.2-07, TC-UC1.2-09 | Từ tài khoản cũ, thử đổi với các biên và trường hợp thiếu ký tự như TC-UC1.1-03, rồi đổi hợp lệ và đăng nhập lại. Kiểm tra các phiên đã mở trước đó. | Dữ liệu sai giữ nguyên mật khẩu và phiên. Đổi thành công cập nhật bản băm, thu hồi phiên cũ và đăng nhập lại được bằng mật khẩu mới. | PASSED phần biên và phiên. Đối chiếu từng biến thể theo biên bản cuối tệp. |
 
 ## Mẫu bổ sung cho UC tiếp theo
 
@@ -140,3 +148,36 @@ Ngày 28/12/2026, từ 13:45:19 đến 13:45:32 giờ máy. Nhánh `feature/uc1.
 | TC-UC1.2-10 | PASSED cho phần hồi quy trình duyệt | Luồng trình duyệt UC1.1 và UC1.2 đều đạt ở cả ba kích thước. Các ca API, giới hạn và hết phiên 30 phút dùng kết quả nghiệm thu đã ghi phía trên. HTTPS dành cho trước phát hành. |
 
 Nhật ký lượt này được lưu trong `FitTrack-UI-latest-20261228-134351`. Xem thêm `direct-mysql.log`, `rerun-health.txt` và `direct-rerun-status.txt`.
+
+## Kiểm thử nhánh fix/uc1.1-password-policy
+
+Backend đóng gói thành công và hai test Java đã đạt, gồm biên quy tắc đăng ký và hồi quy giới hạn đăng nhập. Frontend build thành công và đạt 8/8 test, gồm hai test quy tắc đăng ký và cách tính mức độ mạnh.
+
+## Tích hợp UC1.1 sau đổi quy tắc mật khẩu
+
+Lượt ngày 28/12/2026 trên nhánh `fix/uc1.1-password-policy`. Chrome headless → Vite 8.4.6 cổng 5177 → Spring Boot 4.1.3 cổng 8084 với JDK 25.0.5.1, profile test → MySQL 8.4.13, schema `fittrack_test`. Maven verify đạt **12/12** gồm một test chuẩn bị tài khoản cũ tổng hợp cho Chrome, không có lỗi hay bỏ qua. Kiểm tra MySQL sau Chrome có đúng sáu tài khoản của kịch bản, đều là USER, chưa xác minh email và có mật khẩu dạng băm. Năm đầu vào mật khẩu bị từ chối không tạo thêm tài khoản. Đã dọn sáu tài khoản của kịch bản sau khi đối chiếu.
+
+| Mã | Trạng thái lượt này | Bằng chứng |
+| --- | --- | --- |
+| TC-UC1.1-01 | PASSED phần API/MySQL | Đăng ký với chữ hoa và trường `role=ADMIN` vẫn tạo USER chưa xác minh, lưu mật khẩu dạng băm. Biến thể khoảng trắng hai đầu dùng kết quả cũ, không chạy lại. |
+| TC-UC1.1-02 | PASSED phần đồng thời | Hai đăng ký đồng thời khác hoa/thường nhận 202 và chỉ có một bản ghi. Không chạy lại biến thể đăng ký lại tuần tự trong lượt này. |
+| TC-UC1.1-03 | PASSED phần mật khẩu | Chrome gọi API qua Vite. 7 và 129 điểm mã, thiếu số, thiếu ký tự đặc biệt và xác nhận lệch đều trả 400. Biên 8 và 128, có khoảng trắng hoặc Unicode, trả 202 rồi đăng nhập trả 204. Maven xác nhận email sai trả 400. Email quá 254 ký tự chưa chạy lại. |
+| TC-UC1.1-04 | PASSED | Tài khoản cũ tổng hợp có mật khẩu thiếu số và ký tự đặc biệt đăng nhập qua Chrome, đọc phiên và đăng xuất được. Maven xác nhận tài khoản chưa xác minh đăng nhập thành công, mã phiên đổi và cookie có HttpOnly, SameSite=Lax. |
+| TC-UC1.1-05 | PASSED phần hồi quy backend | Tài khoản không tồn tại, mật khẩu sai và tài khoản vô hiệu hóa nhận lỗi chung. Lần thứ sáu bị chặn, test đồng hồ xác nhận được thử lại sau 15 phút. |
+| TC-UC1.1-06 | PASSED phân quyền, NOT RUN ngưỡng IP | API phiên thiếu xác thực trả 401, USER gọi API ADMIN trả 403. Chưa chạy lại ngưỡng giới hạn theo IP. |
+| TC-UC1.1-07 | PASSED phần hồi quy đã chạy | Đăng ký thiếu CSRF, đăng xuất thiếu hoặc sai CSRF bị từ chối. Đăng xuất hợp lệ khiến phiên cũ trả 401. Các tổ hợp token còn lại dùng bằng chứng cũ. |
+| TC-UC1.1-08 | NOT RUN chờ đủ 30 phút | Maven xác nhận cấu hình timeout 30 phút. Lần chờ đủ 30 phút đã ghi ở lượt nghiệm thu trước. |
+| TC-UC1.1-09 | PASSED luồng Chrome | 1280, 768 và 375 px đạt ba mức độ mạnh kèm chữ, Tab và focus, không tràn ngang, lỗi mật khẩu và xác nhận, đăng ký, đăng nhập sai rồi đúng, đăng xuất và từ chối trang bảo vệ. Tải lại và nút quay lại chưa chạy lại. |
+| TC-UC1.1-10 | NOT RUN | Kiểm tra HTTPS thực tế vẫn thuộc đợt trước phát hành. |
+
+Bằng chứng trong `FitTrack-UC11-1798476090217`: `browser.log`, `maven.log`, `mysql.tsv`, `accounts.tsv`, `vite.log` và `status.txt`.
+
+## Hồi quy nhánh sửa quy tắc mật khẩu UC1.2
+
+Maven verify đạt 9/9 trên profile test với MySQL. Frontend build và 6/6 test đạt. TC-UC1.2-03 đạt kiểm tra 7/129 điểm mã, thiếu số, thiếu ký tự đặc biệt và xác nhận lệch. TC-UC1.2-04 đạt đổi ở hai biên 8/128, gồm dấu cách và Unicode. Các test API kiểm tra quyền sở hữu, CSRF, giới hạn xác nhận sai, mất hiệu lực phiên cũ và đổi đồng thời cũng đạt. Kết quả Chrome của bản sửa ghi ở lượt dưới.
+
+Bằng chứng backend trong thư mục tạm fittrack-uc12-36ed70e8-1525-4616-a63a-f639a5815f28, tệp verify.log.
+
+### Hồi quy Chrome bản sửa UC1.2
+
+TC-UC1.2-09 **PASSED** cho luồng đổi mật khẩu trên Chrome → Vite → Spring Boot → MySQL test ở 1280, 768 và 375 px. Giao diện từ chối mật khẩu 7 hoặc 129 ký tự, thiếu số, thiếu ký tự đặc biệt và xác nhận lệch. Mật khẩu mới 8 và 128 ký tự được lưu thành công. Phiên cũ và mật khẩu cũ bị từ chối sau đổi. Đăng nhập lại bằng mật khẩu mới thành công. Ba tài khoản thử đã được dọn. Bằng chứng trong `FitTrack-UC12-1798476631587`, tệp `browser.log`, `accounts.tsv` và `status.txt`.

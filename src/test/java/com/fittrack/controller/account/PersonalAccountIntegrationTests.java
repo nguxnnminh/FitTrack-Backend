@@ -23,8 +23,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class PersonalAccountIntegrationTests {
 
-    private static final String OLD = "synthetic current password";
-    private static final String NEXT = "  mật khẩu mới an toàn  ";
+    private static final String OLD = "synthetic current password 1!";
+    private static final String NEXT = "  mật khẩu mới an toàn 1!  ";
     private static final String ACCOUNT = "/api/v1/account";
     private static final String AUTH = "/api/v1/auth";
     private final ObjectMapper json = new ObjectMapper();
@@ -49,8 +49,11 @@ class PersonalAccountIntegrationTests {
             String csrf = first.csrf();
             assertThat(first.change(OLD, OLD, OLD, csrf, otherEmail).statusCode()).isEqualTo(400);
             assertThat(first.change(OLD, NEXT, "different", csrf, otherEmail).statusCode()).isEqualTo(400);
-            assertThat(first.change(OLD, "a".repeat(14), "a".repeat(14), csrf, otherEmail).statusCode()).isEqualTo(400);
-            assertThat(first.change(OLD, "a".repeat(129), "a".repeat(129), csrf, otherEmail).statusCode()).isEqualTo(400);
+            assertThat(first.change(OLD, "aaaaa1!", "aaaaa1!", csrf, otherEmail).statusCode()).isEqualTo(400);
+            assertThat(first.change(OLD, ("a".repeat(127) + "1!"), ("a".repeat(127) + "1!"), csrf, otherEmail).statusCode()).isEqualTo(400);
+            for (String invalid : new String[] {"aaaaaaaa1", "aaaaaaaa!"}) {
+                assertThat(first.change(OLD, invalid, invalid, csrf, otherEmail).statusCode()).isEqualTo(400);
+            }
             assertThat(first.change(OLD, NEXT, NEXT, csrf, otherEmail).statusCode()).isEqualTo(204);
 
             assertThat(first.get(ACCOUNT + "/me").statusCode()).isEqualTo(401);
@@ -84,8 +87,8 @@ class PersonalAccountIntegrationTests {
             String email = first.register();
             assertThat(first.login(email, OLD)).isEqualTo(204);
             assertThat(second.login(email, OLD)).isEqualTo(204);
-            String minimum = "a".repeat(15);
-            String maximum = "😀".repeat(128);
+            String minimum = "aaaaaa1!";
+            String maximum = ("😀".repeat(126) + "٣!");
             var a = first.client.sendAsync(first.changeRequest(OLD, minimum, minimum, first.csrf(), email),
                     HttpResponse.BodyHandlers.ofString());
             var b = second.client.sendAsync(second.changeRequest(OLD, maximum, maximum, second.csrf(), email),
